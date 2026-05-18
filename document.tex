@@ -1,0 +1,276 @@
+% !TEX encoding = UTF-8 Unicode
+% !TEX TS-program = pdfLaTeXim
+% !TEX spellcheck = en_GB
+
+\documentclass[11pt,a4paper,headinclude=true,footinclude=true]{scrartcl}
+
+\input{preambles/packages}
+
+\input{preambles/aliases}
+
+\usepackage[pdfspacing,eulermath,nochapters]{classicthesis}
+
+\usepackage[lmargin=2.4cm,rmargin=2.4cm,tmargin=1.3cm,bmargin=1.2cm]{geometry}
+
+\hypersetup{
+  pdftitle={Theoretical Assessment},
+  pdfauthor={Giancarlo Pozzo},
+  colorlinks,
+  linkcolor=blue,
+  linktocpage=true,
+  pdfstartview=FitV,
+}
+
+
+
+\DeclareMathOperator{\costo}{cost}
+\DeclareMathOperator{\pr}{Pr}
+
+
+\begin{document}
+
+\title{\rmfamily\normalfont\spacedallcaps{Theoretical Assessment}}
+\author{\spacedlowsmallcaps{Giancarlo Pozzo}}
+\date{}
+
+\maketitle
+
+
+\section*{Question 3 - The multinomial logistic regression model presents the objective function
+$
+- \frac{1}{N} \log
+\prod_{n=1}^N \prod_{c=1}^C
+\bracketSquare
+{
+\frac
+	{
+	\eu^{(
+		\vec{W} \vec{\tilde{x}}_n
+		)_c}
+	}
+	{
+	1+
+	\sum_{c'=1}^{C-1}
+	\eu^{(
+		\vec{W} \vec{\tilde{x}}_n
+		)_{c'}}
+	}
+}^{y_{nc}}
+$,
+where $N$ denotes the number of training examples, $C$ the number of classes,
+$y_{nc} \in \{0, 1\} $
+indicates whether the $n$-th output coincides with the $c$-th class or not,
+$\vec{\tilde{x}}_n
+= [1, \vec{x}_n ]
+= [1, x_{n1}, \dots , x_{nD} ]$
+where $\vec{x}_n \in \mathbb{R}_D$ is
+the $n$-th input,
+$W \in \mathbb{R}^{(C-1)\times(D+1)}$
+and
+$(\vec{W} \vec{\tilde{x}}_n)_c$
+is the $c$-th element of the vector $\vec{W} \vec{\tilde{x}}_n$.
+Why would it be reasonable to build a classifier that minimises (the function consisting of) the above expression with respect to (a vectorised version of) $\vec{W}$?
+}
+\phantomsection
+
+It is reasonable to develop a classifier whose purpose is to minimise with respect to $\vec{W}$ the objective function
+\begin{equation}
+\label{eq:J_prod}
+J(\vec{W})
+=
+- \frac{1}{N} \log
+\prod_{n=1}^N \prod_{c=1}^C
+\bracketSquare
+{
+\frac
+	{
+	\eu^{(
+		\vec{W} \vec{\tilde{x}}_n
+		)_c}
+	}
+	{
+	1+
+	\sum_{c'=1}^{C-1}
+	\eu^{(
+		\vec{W} \vec{\tilde{x}}_n
+		)_{c'}}
+	}
+}^{y_{nc}}
+\end{equation}
+as this indeed allows the data to be fitted. In other words, it allows the optimal parameters (the elements of $\vec{W}$) to be identified so that the model predicts the observed data as accurately as possible. This optimisation of $\vec{W}$ through the minimisation of $J(\vec{W})$ makes it possible to maximise, for each training example, the probability that the output predictions correspond to the appropriate class of the input.
+
+To make this statement clearer and more formal, the document is organised by first presenting a section in which $J(\vec{W})$ is rewritten in an equivalent form. A subsequent section discusses the assertion presented above (the reasonableness of minimising $J$). Next, another section examines certain characteristics that not only justify the \emph{reasonableness} of this approach, but also demonstrate its \emph{convenience}. A final section then addresses some intrinsic limitations of the model under consideration, and briefly mentions some classical solutions aimed at overcoming these limitations.
+
+\subsection*{Alternative form of $J(\vec{W})$}
+Since $\vec{x}_n \in \mathbb{R}_D$, $\vec{\tilde{x}}_n = [1, \vec{x}_n ]$, $W \in \mathbb{R}^{(C-1)\times(D+1)}$, the $c$-th element of the vector $\vec{W} \vec{\tilde{x}}_n$, namely the exponent appearing in \eqref{eq:J_prod}, is a real number: $(\vec{W} \vec{\tilde{x}}_n)_c \in \mathbb{R}$.
+Since the exponential function of a real number takes values in the positive reals $\mathbb{R}_{>0}$, see Figure~\ref{subfig:exp}, the fraction $p_{ij}= \frac{\eu^{(\vec{W} \vec{\tilde{x}}_n)_c}}{1+\sum_{c'=1}^{C-1}\eu^{(\vec{W} \vec{\tilde{x}}_n)_{c'}}}$ lies between 0 and 1:
+\begin{equation}
+\label{def:p}
+p_{nc}
+=
+\frac{\eu^{(\vec{W} \vec{\tilde{x}}_n)_c}}{1+\sum_{c'=1}^{C-1}\eu^{(\vec{W} \vec{\tilde{x}}_n)_{c'}}}
+\quad
+,
+\qquad
+0<p_{nc}<1
+\quad .
+\end{equation}
+Although not essential for understanding the reasonableness of minimising $J$ with respect to $\vec{W}$, it can be noted that the quantity $p_{nc}$ can be interpreted from a probabilistic point of view; for details see Appendix~\ref{sec:appendice}: $p_{nc}$ represents an estimate of the probability (relative to the probability of a class taken as the baseline) that the $n$-th output coincides with the $c$-th class.\footnote{This estimate of the probability relative to the baseline class holds for a class \emph{other than} the baseline class. For an expression that also covers the baseline class, see Appendix~\ref{sec:appendice}.}
+
+\begin{figure}
+\centering
+\subfloat[][\emph{Exponential function: $f \colon \mathbb{R} \to \mathbb{R}_{>0}
+\quad
+x \mapsto e^x$}\label{subfig:exp}]
+{\includegraphics[width=.45\textwidth]{figures/plot_exp.pdf}}\quad
+\subfloat[][\emph{Negative natural logarithm of $p_{nc}$: $f \colon ]0,1] \to \mathbb{R}_{\geq0}
+\quad
+x \mapsto \log(x)$}\label{subfig:log}]
+{\includegraphics[width=.45\textwidth]{figures/plot_log.pdf}}
+\end{figure}
+
+Furthermore, since $y_{nc} \in \{0, 1\}$, the expression in square brackets in \eqref{eq:J_prod} also lies between 0 and 1:
+$
+0<
+\bracketSquare{\frac	{\eu^{(	\vec{W} \vec{\tilde{x}}_n)_c}}{1+\sum_{c'=1}^{C-1}\eu^{(\vec{W} \vec{\tilde{x}}_n)_{c'}}}}^{y_{nc}}
+<1
+$.
+One can therefore use the logarithm property on $\mathbb{R}_{>0}$ and rewrite \eqref{eq:J_prod} as follows:
+\begin{equation}
+\label{eq:J_sum}
+J(\vec{W})
+=
+\frac{1}{N}
+\sum_{n=1}^N \sum_{c=1}^C
+-\log
+p_{nc}^{y_{nc}}
+\end{equation}
+
+In expression \eqref{eq:J_sum} we have a sum of logarithms. However, since $\log(p_{nc}^0) = 0$, there will be a non-zero term in the sum over the different classes~$c$ only when $y_{nc} = 1$ (i.e.\ $y_{nc} \ne 0$). This occurs only when the $n$-th output coincides with the $c$-th class. Let us now consider the generic $i$-th training example. We can define the ``$\costo$'' function of this training example as the sum $\sum_{c=1}^C -\log p_{ic}^{y_{ic}}$ (in which only one term is non-zero):
+\begin{equation}
+\label{def:costo}
+\costo
+\bracketSquare{
+	h_{\vec{W}}(\vec{\tilde{x}}_i)
+	}
+=
+\sum_{c=1}^C
+-\log
+p_{ic}^{y_{ic}}
+\end{equation}
+where
+$
+h_{\vec{W}}(\vec{\tilde{x}}_i)
+=
+\bracketSquare{\frac	{\eu^{(	\vec{W} \vec{\tilde{x}}_i)_c}}{1+\sum_{c'=1}^{C-1}\eu^{(\vec{W} \vec{\tilde{x}}_i)_{c'}}}}^{y_{nc}}
+$ is the hypothesis, parameterised by $\vec{W}$ and a function of $\vec{\tilde{x}}_i$.
+This finally allows \eqref{eq:J_sum} to be rewritten as follows:
+\begin{equation}
+\label{eq:J}
+J(\vec{W})
+=
+\frac{1}{N}
+\sum_{n=1}^N
+\costo
+\bracketSquare{
+	h_{\vec{W}}(\vec{\tilde{x}}_n)
+	}
+\end{equation}
+
+
+
+\subsection*{Reasonableness of minimising $J(\vec{W})$}
+
+For each training example, the $\costo$ function has a value greater than or equal to zero. To fix ideas, consider the $i$-th training example, to which we assume corresponds an $i$-th output that we take to be the $j$-th class. In this case $\costo \bracketSquare{	h_{\vec{W}}(\vec{\tilde{x}}_i)}
+=
+\sum_{c=1}^C -\log p_{ic}^{y_{ic}}
+=
+-\log p_{ij}
+$.
+Thus, the closer $p_{ij}$ is to zero, the larger the $\costo$ function will be, and conversely, the closer $p_{ij}$ is to 1, the closer the $\costo$ function will be to zero; see Figure~\ref{subfig:log}. One can begin to understand the reasonableness of minimising $J$ by interpreting $p_{ij}$ as the probability that the $i$-th output belongs to the $j$-th class, which we assumed to be the class corresponding to the $i$-th training example: minimising $J$, according to \eqref{eq:J}, means minimising the sum of the $\costo$ functions, i.e.\ having probabilities as close as possible to 1. In general, minimising $J$ means choosing values for $\vec{W}$ such that the probabilities that the outputs are the corresponding classes associated with the training inputs are as close as possible to 1.
+
+Even without resorting to the probabilistic interpretation, one can understand the reasonableness of minimising $J$ with respect to $\vec{W}$. Consider the $i$-th input: $\vec{x}_i$, the class of the $i$-th output: $c_i$, the quantity $p_{ic_i}$ (which we may disregard as being the probability that the $i$-th output is class $c_i$) and the ``cost'' given by $\costo(\vec{x}_i)$.
+By minimising $J$ we find the values of $\vec{W}$ that minimise the $\costo$ functions. From the definition \eqref{def:costo} of $\costo$, since $y_{nc} \in \{0, 1\} $
+indicates whether the $n$-th output coincides with the $c$-th class or not, $\costo(\vec{x}_i) = -\log{p_{ic_i}}$. Referring again to Figure~\ref{subfig:log} and focusing on the $i$-th training example alone, the closer $p_{ic_i}$ is to 0, the more the model is penalised, i.e.\ the cost and hence the value of $J$ are large. Conversely, the closer $p_{ic_i}$ is to 1, the less the model is penalised, i.e.\ the cost and hence the value of $J$ are close to their minimum value. At this point we understand why it is reasonable to minimise $J$ with respect to $\vec{W}$: in this way we find a relationship that links the $i$-th input $\vec{x}_i$ to the class of the $i$-th output. Indeed, given $\vec{x}_i$ and having found $\vec{W}$, from definition \eqref{def:p} we can compute $p_{ic_j}$ for all classes $c_j$. The class $c_m = \max_{c_j} p_{ic_j}$ is the class that, according to the model, corresponds to class $c_i$ of the $i$-th output.
+
+
+
+\subsection*{Advantages of using $J(\vec{W})$}
+
+Minimising $J$ is not the only possible solution for fitting the data (and thus predicting the output class given the input). Indeed, one could define a different $\costo$ function, such as one that computes the sum of squared differences between the expected and actual values (a function widely used in other linear fitting methods). The first advantage of the formulation used in the question is that $p_{nc}$ has a probabilistic interpretation. The second advantage is that the $\costo$ function defined in \eqref{def:costo} makes $J$ a \emph{smooth} and \emph{convex} function. This is important because the minimisation process does not present excessive difficulties and can be carried out quickly by various numerical libraries that guarantee a precise approximation of the absolute minimum of $J$. On the contrary, other cost functions do not behave in the same way. For example, the sum of squared differences does not have the property of being convex. In that case, local minima are present, which make finding the global minimum a complex problem that does not, in general, have a solution. This means that various minimisation algorithms cannot guarantee finding the global minimum.
+
+\subsection*{Limitations and possible improvements}
+
+Although the function $J$ can fit the data well, the present approach may suffer from the problem of \emph{overfitting}, especially if the elements of $\vec{x}_n$ are not chosen carefully. For example, consider a $\vec{x}_n$ that has polynomial interaction terms of high degree, namely $\vec{x}_n = [x_{n_1}, x_{n_2}, \dots, x_{n_1}^2, x_{n_1} x_{n_2}, \dots, x_{n_1}^3, \dots]$. Interaction terms allow a more aggressive minimisation of $J$, which corresponds to greater accuracy and precision in predicting the correct outputs. This is true for the training examples, but such a model will generally perform poorly on data that were not used for training. In other words, problems arise when we compare a model with many interaction terms and one with few or no interaction terms: the model with many interaction terms appears better than the one with few or no interaction terms when considering the training examples. But when considering examples that were not used for training, the model with many interaction terms performs worse than the one with few or no interaction terms.
+
+This problem can be addressed by considering the regularisation technique. This consists of adding to $J$ a regularisation term $\lambda \, R(\vec{W})$
+that penalises the complexity of $h_{\vec{W}}(\vec{\tilde{x}}_n))$.
+For example, $L_2$ regularisation consists of minimising not $J(\vec{W})$ but
+$J(\vec{W}) + \frac{\lambda}{N} \sum_{c=1}^{C-1} \sum_{i=1}^{D+1} \left(\vec{W}_{ci}\right)^2$. In particular, in this case the interaction terms, although they contribute to decreasing the value of $\min_{\vec{W}}J(\vec{W})$, will also increase the value of $\sum_{c=1}^{C-1} \sum_{i=1}^{D+1} \left(\vec{W}_{ci}\right)^2$. By varying the parameter $\lambda$ one can regulate the effect of regularisation: choosing a small $\lambda$ favours more complex hypotheses (e.g.\ more interaction terms), whereas choosing larger $\lambda$ values favours simpler hypotheses (e.g.\ few or no interaction terms). In general, the parameter $\lambda$ can be optimised by finding the value that minimises $J(\vec{W}) + \frac{\lambda}{N} \sum_{c=1}^{C-1} \sum_{i=1}^{D+1} \left(\vec{W}_{ci}\right)^2$ on a dataset not previously seen by the model.
+
+Note that when considering the choice of regularisation, one must also consider the properties of $R(\vec{W})$ that may make $J(\vec{W}) + \lambda \, R(\vec{W})$ difficult to minimise. For example, with the $L_2$ regularisation just seen, $J(\vec{W}) + \lambda \, R(\vec{W})$ is both smooth and convex. In contrast, $L_1$ regularisation considers the function $J(\vec{W}) + \frac{\lambda}{N} \sum_{c=1}^{C-1} \sum_{i=1}^{D+1} \left|\vec{W}_{ci}\right|$, which is convex but not differentiable at 0. The algorithms that guarantee finding the minimum are therefore, in general, not as efficient as those applicable to $L_2$ regularisation. Finally, $L_0$ regularisation, which penalises the cardinality of $\vec{W}$, minimises the function $J(\vec{W}) + \frac{\lambda}{N} \sum_{c=1}^{C-1} \sum_{i=1}^{D+1} \left(\vec{W}_{ci}\right)^0$, which is not convex and is therefore difficult to minimise.
+
+
+\appendix
+\section{Appendix}
+\label{sec:appendice}
+\phantomsection
+
+\thispagestyle{empty}
+
+Consider inputs $\vec{x}_n \in \mathbb{R}_D$. Each input is associated with an output $Y_i$ that can take $C$ different values. The probability that the output $Y_i$ coincides with class $c_i$ is $\pr(Y_i=c_i)$. Considering one of the classes as a baseline class, called $c^*$, we can compute the probabilities relative to the baseline class as
+$\frac{
+	\pr(Y_i=c_i)}{
+	\pr(Y_i=c^*)}$.
+We then construct a simple model
+\begin{equation}
+\log \frac{
+	\pr(Y_i=c_i)}{
+	\pr(Y_i=c^*)}
+=
+\vec{W}_{c_i} \vec{\tilde{x}}_i
+\quad ,
+\qquad
+c_i \ne c^*
+\end{equation}
+exponentiating both sides we obtain
+\begin{equation}
+\label{eq:prob_ci}
+\pr(Y_i=c_i) = \pr(Y_i=c^*) \, \eu^{\vec{W}_{c_i} \vec{\tilde{x}}_i}
+\quad .
+\end{equation}
+Imposing that the sum of probabilities over all classes must equal 1, we obtain
+\begin{equation}
+\pr(Y_i=c^*) + \sum_{c=1 \atop c\ne c^*}^{C} \Pr (Y_i = c)
+= 1
+\implies
+\pr(Y_i=c^*)
++
+\sum_{c=1 \atop c\ne c^*}^{C} \pr(Y_i=c^*) \, \eu^{\vec{W}_{c_i} \vec{\tilde{x}}_i}
+=
+1
+\end{equation}
+where we used expression \eqref{eq:prob_ci}. Factoring out $\pr(Y_i=c^*)$ and dividing both sides of the previous equation we obtain:
+\begin{equation}
+\pr(Y_i=c^*)
+=
+\frac{1}{1+
+\sum_{c=1 \atop c\ne c^*}^{C} \eu^{\vec{W}_{c_i} \vec{\tilde{x}}_i}
+}
+\quad .
+\end{equation}
+This last expression provides an estimate of the probability that the output $Y_i$ coincides with the baseline class $c^*$. Substituting this last expression into \eqref{eq:prob_ci}, we finally obtain the expression, which appears in \eqref{def:p},
+for the probability that the output $Y_i$ coincides with class $c_i$:
+\begin{equation}
+\pr(Y_i=c_i)
+=
+\frac
+{\eu^{\vec{W}_{c_i} \vec{\tilde{x}}_i}}
+{1+
+\sum_{c=1 \atop c\ne c^*}^{C} \eu^{\vec{W}_{c_i} \vec{\tilde{x}}_i}
+}
+\quad .
+\end{equation}
+
+
+\end{document}
